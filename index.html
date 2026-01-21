@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>두루의 점심 룰렛</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --point-color: #FA6400;
+            --section-blue: #B1CDE9;
+            --section-beige: #E1C5A8;
+            --text-dark: #0F0F0F;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #FFFFFF;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* Roulette Styling */
+        .roulette-wrapper {
+            position: relative;
+            width: 480px; 
+            height: 480px;
+            max-width: 90vw;
+            max-height: 90vw;
+            margin: 0 auto;
+        }
+
+        .roulette-container {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid var(--text-dark);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.12);
+            background: white;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 36px;
+            height: 45px;
+            background-color: var(--point-color);
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            z-index: 10;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.2));
+        }
+
+        /* Custom UI Elements */
+        .btn-primary {
+            background-color: var(--point-color);
+            color: white;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(250, 100, 0, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .result-card {
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--text-dark);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            z-index: 99;
+        }
+
+        .scroll-top-btn.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body id="top">
+
+    <!-- Navigation Bar -->
+    <nav class="fixed top-0 w-full bg-white/90 backdrop-blur-sm z-50 border-b border-gray-100">
+        <div class="max-w-6xl mx-auto px-6 h-20 flex justify-between items-center">
+            <a href="#top" class="flex items-center">
+                <img src="https://rootimpact.org/wp-content/uploads/2025/03/20250320_102702-1024x446.jpg" alt="두루 로고" class="h-10">
+            </a>
+            <div class="hidden md:flex space-x-10 items-center">
+                <a href="#intro" class="font-bold hover:text-[#FA6400] transition-colors">소개</a>
+                <a href="#roulette" class="font-bold hover:text-[#FA6400] transition-colors">제비뽑기</a>
+                <a href="#comments" class="font-bold hover:text-[#FA6400] transition-colors">메뉴 추가</a>
+                <button onclick="spinWheel()" class="btn-primary px-6 py-2.5 rounded-full font-bold text-sm">오늘의 점심!</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="pt-48 pb-20 text-center px-4">
+        <h1 class="text-5xl md:text-7xl font-black tracking-tight mb-6">
+            두루의 <span class="text-[#FA6400]">점심 룰렛</span>
+        </h1>
+        <p class="text-xl md:text-2xl text-gray-500 font-medium">결정은 룰렛이 할게요, 즐거운 식사 되세요!</p>
+    </section>
+
+    <!-- Intro Section -->
+    <section id="intro" class="bg-[#B1CDE9] py-24 px-6">
+        <div class="max-w-4xl mx-auto text-center">
+            <span class="inline-block bg-white text-[#B1CDE9] font-black px-4 py-1 rounded-full mb-6">INTRO</span>
+            <h2 class="text-3xl md:text-4xl font-bold mb-8 leading-tight">
+                "회현동에서 길을 잃은 두루인을 위하여"
+            </h2>
+            <p class="text-lg md:text-xl leading-relaxed text-gray-800 opacity-90">
+                매일 오후 12시 30분, 반복되는 고민의 시간.<br>
+                무엇을 먹을지 결정하기 힘든 두루 구성원들을 위해 제작되었습니다.<br>
+                회현동 최고의 맛집 리스트를 룰렛에 담아보세요.
+            </p>
+        </div>
+    </section>
+
+    <!-- Roulette Section -->
+    <section id="roulette" class="py-32 px-6 flex flex-col items-center">
+        <h2 class="text-3xl md:text-4xl font-black mb-16 text-center">점심식사 메뉴 제비뽑기</h2>
+        
+        <div class="flex flex-col items-center justify-center gap-12 w-full max-w-6xl mb-16">
+            <!-- Wheel UI -->
+            <div class="roulette-wrapper mb-8">
+                <div class="pointer"></div>
+                <div class="roulette-container" id="wheelBox">
+                    <canvas id="wheelCanvas" width="480" height="480" style="width: 100%; height: 100%;"></canvas>
+                </div>
+            </div>
+
+            <!-- Result Card -->
+            <div id="resultArea" class="hidden text-center transition-all">
+                <div class="result-card bg-[#E1C5A8] p-10 rounded-[40px] shadow-2xl inline-block min-w-[340px] border-4 border-white">
+                    <p class="text-sm font-bold text-gray-700 mb-2 tracking-widest uppercase">SELECTED MENU</p>
+                    <h3 id="selectedMenuName" class="text-4xl md:text-5xl font-black text-[#0F0F0F] mb-6">식당 이름</h3>
+                    <button onclick="spinWheel()" class="flex items-center justify-center space-x-2 text-sm font-bold text-white bg-[#0F0F0F] px-6 py-2 rounded-full hover:bg-gray-800 transition mx-auto">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        <span>다른 메뉴 뽑기</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <button id="spinBtn" onclick="spinWheel()" class="btn-primary text-xl font-black py-5 px-16 rounded-full shadow-xl">
+            룰렛 돌리기!
+        </button>
+    </section>
+
+    <!-- Menu Addition Section -->
+    <section id="comments" class="bg-[#E1C5A8] py-24 px-6">
+        <div class="max-w-2xl mx-auto">
+            <div class="text-center mb-12">
+                <span class="inline-block bg-[#0F0F0F] text-white font-bold px-4 py-1 rounded-full mb-6">ADD MENU</span>
+                <h2 class="text-3xl font-black mb-4">메뉴가 부족하신가요?</h2>
+                <p class="text-gray-700">추천하고 싶은 맛집을 아래에 적어주세요.</p>
+            </div>
+
+            <div class="bg-white p-8 rounded-[32px] shadow-xl mb-10">
+                <div class="space-y-4">
+                    <input type="text" id="newMenuInput" placeholder="식당 이름을 입력하세요" class="w-full p-4 bg-gray-50 border-2 border-transparent focus:border-[#FA6400] rounded-2xl outline-none transition-all font-bold">
+                    <button onclick="addNewMenu()" class="w-full bg-[#FA6400] text-white font-black py-4 rounded-2xl shadow-lg hover:shadow-orange-200 transition-all">
+                        룰렛에 추가하기
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white/30 backdrop-blur-md rounded-[32px] p-6">
+                <h3 class="font-black text-sm mb-4 uppercase tracking-tighter flex justify-between">
+                    <span>현재 식당 리스트</span>
+                    <span id="menuCount" class="text-[#FA6400]">0</span>
+                </h3>
+                <div id="menuList" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto no-scrollbar"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-[#0F0F0F] text-white py-20 px-6">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-8">
+                <div class="text-gray-400 text-sm leading-relaxed">
+                    <p class="font-bold text-white mb-2 underline decoration-[#FA6400] underline-offset-4">공익법단체 두루 (DUROO)</p>
+                    <p>서울특별시 중구 퇴계로8길 58, 상아빌딩 3층</p>
+                    <p>E-mail: duroo@duroo.org</p>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-gray-800 text-xs text-gray-500 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p>© 2026 DUROO. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button id="scrollTopBtn" class="scroll-top-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 15l7-7 7 7"></path></svg>
+    </button>
+
+    <script>
+        // 초기 데이터 (업로드된 CSV 기반 목록)
+        const initialRestaurants = [
+            "샬롬식당", "일층집", "이층집", "명희네", "훈이네", "장모님 미역국", 
+            "어쩌다농부", "유가", "로가", "야래향", "남대문칼국수"
+        ];
+
+        let restaurants = [...initialRestaurants];
+        let currentRotation = 0;
+        let isSpinning = false;
+        let lastSelected = null;
+
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const palette = ["#FA6400", "#B1CDE9", "#E1C5A8", "#0F0F0F", "#FFFFFF"];
+
+        // 룰렛 그리기 로직
+        function drawWheel() {
+            const numSegments = restaurants.length;
+            const angleStep = (2 * Math.PI) / numSegments;
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = canvas.width / 2;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            restaurants.forEach((menu, i) => {
+                const angle = i * angleStep;
+                
+                // 조각 배경 채우기
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, angle, angle + angleStep);
+                ctx.fillStyle = palette[i % palette.length];
+                ctx.fill();
+                
+                // 메뉴 텍스트 그리기
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(angle + angleStep / 2);
+                ctx.textAlign = "right";
+                
+                const bgColor = palette[i % palette.length];
+                ctx.fillStyle = (bgColor === "#0F0F0F" || bgColor === "#FA6400") ? "#FFFFFF" : "#0F0F0F";
+                
+                ctx.font = "bold 15px Noto Sans KR";
+                const label = menu.length > 8 ? menu.substring(0, 7) + '...' : menu;
+                ctx.fillText(label, radius - 30, 5);
+                ctx.restore();
+            });
+
+            // 중앙 원 데코레이션
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 18, 0, Math.PI * 2);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fill();
+            ctx.strokeStyle = "#0F0F0F";
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            updateMenuDisplay();
+        }
+
+        // 룰렛 회전 애니메이션
+        function spinWheel() {
+            if (isSpinning) return;
+
+            isSpinning = true;
+            const resultArea = document.getElementById('resultArea');
+            const spinBtn = document.getElementById('spinBtn');
+            
+            spinBtn.innerText = "메뉴 선정 중...";
+            spinBtn.classList.add('opacity-50');
+
+            // 랜덤 회전각 계산 (기본 8바퀴 + 추가 각도)
+            const extraDegree = Math.floor(Math.random() * 360);
+            const spinDegree = 2880 + extraDegree; 
+            currentRotation += spinDegree;
+
+            canvas.style.transition = "transform 5s cubic-bezier(0.1, 0, 0.1, 1)";
+            canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+            setTimeout(() => {
+                isSpinning = false;
+                spinBtn.innerText = "룰렛 돌리기!";
+                spinBtn.classList.remove('opacity-50');
+
+                // 당첨 인덱스 계산
+                const actualRotation = currentRotation % 360;
+                const numSegments = restaurants.length;
+                const anglePerSegment = 360 / numSegments;
+                
+                // 상단 포인터 위치(-90도) 보정
+                let winningIndex = Math.floor(((360 - actualRotation + 270) % 360) / anglePerSegment);
+                
+                // 이전 선택과 동일할 경우 인접한 다음 메뉴 선택 (다시 고르기 편의성)
+                if (restaurants[winningIndex] === lastSelected && restaurants.length > 1) {
+                    winningIndex = (winningIndex + 1) % numSegments;
+                }
+
+                const result = restaurants[winningIndex];
+                lastSelected = result;
+
+                document.getElementById('selectedMenuName').innerText = result;
+                resultArea.classList.remove('hidden');
+                
+                // 결과창으로 부드럽게 스크롤
+                setTimeout(() => {
+                    resultArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 100);
+            }, 5000);
+        }
+
+        // 새 메뉴 추가 로직
+        function addNewMenu() {
+            const input = document.getElementById('newMenuInput');
+            const menuName = input.value.trim();
+            if (!menuName) return;
+            if (restaurants.includes(menuName)) {
+                alert("이미 룰렛에 있는 식당입니다!");
+                return;
+            }
+            restaurants.push(menuName);
+            input.value = "";
+            drawWheel();
+        }
+
+        // 메뉴 삭제 로직
+        function removeMenu(index) {
+            if (restaurants.length <= 2) {
+                alert("최소 2개의 메뉴가 있어야 룰렛이 작동합니다.");
+                return;
+            }
+            restaurants.splice(index, 1);
+            drawWheel();
+        }
+
+        // 하단 식당 리스트 UI 업데이트
+        function updateMenuDisplay() {
+            const list = document.getElementById('menuList');
+            const count = document.getElementById('menuCount');
+            list.innerHTML = "";
+            restaurants.forEach((menu, i) => {
+                const tag = document.createElement('div');
+                tag.className = "flex items-center space-x-2 bg-white px-3 py-1.5 rounded-full border border-gray-100 text-sm font-bold shadow-sm";
+                tag.innerHTML = `<span>${menu}</span><button onclick="removeMenu(${i})" class="text-gray-400 hover:text-red-500 text-lg leading-none">&times;</button>`;
+                list.appendChild(tag);
+            });
+            count.innerText = restaurants.length;
+        }
+
+        // 스크롤 탑 버튼 가시성 제어
+        window.addEventListener('scroll', () => {
+            const btn = document.getElementById('scrollTopBtn');
+            if (window.scrollY > 500) btn.classList.add('visible');
+            else btn.classList.remove('visible');
+        });
+
+        // 페이지 로드 시 초기 룰렛 렌더링
+        window.onload = drawWheel;
+    </script>
+</body>
+</html>
